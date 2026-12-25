@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block ancho %}800px{% endblock %}{% block contenido %}
+<h1>Médicos y turnos</h1><p><a href="{{ url_for('panel') }}">Volver a la agenda</a></p>
+{% for m in lista %}<div class="caja"><h2>{{ m.nombre }} · {{ m.especialidad }}</h2>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button name="medico" value="{{ m.id }}" class="{{ 'verde' if m.activo else 'suave' }}">{{ 'Activo' if m.activo else 'Inactivo' }} (pulsar para cambiar)</button></form>
+<details><summary>Turnos</summary><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for t in m.turnos %}<p><button name="turno" value="{{ t.id }}" class="{{ 'verde' if t.activo else 'suave' }}">{{ 'Sí' if t.activo else 'No' }}</button> {{ DIAS[t.dia] }} {{ t.turno|lower }}, {{ t.ini.strftime('%H:%M') }} a {{ t.fin.strftime('%H:%M') }}</p>{% endfor %}
+</form></details></div>{% endfor %}
+{% endblock %}

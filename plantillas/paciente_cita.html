@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block contenido %}
+<h1>{{ clinica }}</h1>
+<div class="caja"><h2>Su cita</h2>
+<p><strong>{{ DIAS[c.fecha.isoweekday()] }} {{ c.fecha.strftime('%d/%m/%Y') }} a las {{ hora.strftime('%H:%M') }}</strong><br>{{ c.medico }}</p>
+<p>Estado: <strong>{{ c.estado }}</strong></p>
+{% if abierta %}
+<p>Puede responder hasta las {{ limite.strftime('%H:%M del %d/%m') }}.</p>
+<form method="post" action="{{ url_for('responder', token=c.token) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% if c.estado != 'Confirmada' %}<button class="ancho verde" name="accion" value="confirmar">Sí, asistiré</button>{% endif %}
+<button class="ancho rojo" name="accion" value="cancelar" onclick="return confirm('¿Cancelar la cita?')">No puedo, cancelar</button></form>
+{% elif c.estado in ('Programada','Confirmada') %}<p>El plazo para responder terminó. Si necesita un cambio, llame a la clínica.</p>{% endif %}
+</div>
+{% if abierta and opciones %}
+<div class="caja"><h2>Cambiar a otro horario</h2>
+<form method="post" action="{{ url_for('responder', token=c.token) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<select class="ancho" name="nueva" required aria-label="Nuevo horario"><option value="">Elija un horario libre</option>
+{% for dia, horas in opciones %}<optgroup label="{{ DIAS[dia.isoweekday()] }} {{ dia.strftime('%d/%m') }}">
+{% for h in horas %}<option value="{{ dia.isoformat() }} {{ h.strftime('%H:%M') }}">{{ dia.strftime('%d/%m') }} · {{ h.strftime('%H:%M') }}</option>{% endfor %}</optgroup>{% endfor %}
+</select><button class="ancho" name="accion" value="reprogramar">Reprogramar</button></form></div>
+{% endif %}
+<script>
+let v=null;
+setInterval(async()=>{try{const x=(await (await fetch("{{ url_for('estado_paciente', token=c.token) }}")).json()).v;
+if(v!==null&&x!==v)location.reload();v=x}catch(e){}},10000);
+</script>
+{% endblock %}

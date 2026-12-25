@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block contenido %}
+<h1>Panel de la clínica</h1><div class="caja"><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="k">Clave</label><input class="ancho" id="k" name="clave" type="password" required><button class="ancho">Entrar</button></form></div>
+{% endblock %}

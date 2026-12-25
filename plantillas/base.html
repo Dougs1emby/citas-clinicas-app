@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>{{ clinica }} · Citas</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#f3f6f8;color:#1c2b36}
+main{max-width:{% block ancho %}480px{% endblock %};margin:auto;padding:16px}
+.caja{background:#fff;border:1px solid #dde4ea;border-radius:12px;padding:16px;margin-bottom:14px}
+h1{font-size:1.35rem}h2{font-size:1.05rem;margin-top:0}
+input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #b9c5cf;box-sizing:border-box}
+button,.boton{background:#14507a;color:#fff;border:0;cursor:pointer;text-decoration:none;border-radius:8px;padding:10px;display:inline-block}
+.ancho{width:100%;margin-top:8px}.rojo{background:#a12d2d}.verde{background:#1f7a45}.suave{background:#e5ecf2;color:#1c2b36}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:8px 6px;border-bottom:1px solid #e3e9ee;text-align:left}
+form.linea{display:inline}.msg{background:#fff6d6}.alerta{background:#fdecec;border-color:#efb7b7}
+.tabla{overflow-x:auto}footer{text-align:center;color:#6b7b88;font-size:.8rem;padding:18px}
+</style></head><body><main>
+{% for m in get_flashed_messages() %}<div class="caja msg" role="status">{{ m }}</div>{% endfor %}
+{% block contenido %}{% endblock %}
+<footer>creada por DOUGS APONTE · <a href="mailto:info@Qvantor.es">info@Qvantor.es</a></footer>
+</main></body></html>

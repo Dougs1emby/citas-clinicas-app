@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block ancho %}980px{% endblock %}{% block contenido %}
+<h1>{{ clinica }} · Agenda</h1>
+<p><a href="{{ url_for('medicos') }}">Médicos y turnos</a> · <a href="{{ url_for('descargar_agenda') }}">Descargar agenda (Excel)</a></p>
+<div id="avisos">
+{% if avisos %}<div class="caja alerta"><h2>Cancelaciones y cambios ({{ avisos|length }})</h2><ul>
+{% for a in avisos %}<li>{{ a.texto }} <small>({{ a.creado.strftime('%d/%m %H:%M') }})</small></li>{% endfor %}</ul>
+<form method="post" action="{{ url_for('avisos_vistos') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hasta" value="{{ ultimo }}"><button>Marcar como vistos</button></form></div>{% endif %}
+
+</div>
+
+<div class="caja"><form method="get"><label>Fecha <input type="date" name="fecha" value="{{ dia.isoformat() }}"></label>
+<label>Médico <select name="medico"><option value="">Elija</option>{% for m in medicos %}<option value="{{ m.id }}" {% if m.id==medico %}selected{% endif %}>{{ m.nombre }} · {{ m.especialidad }}</option>{% endfor %}</select></label>
+<button>Ver</button></form>
+{% if medico %}<hr><h2>Nueva cita ({{ libres|length }} cupos libres)</h2>{% if libres %}
+<form method="post" action="{{ url_for('nueva_cita') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="fecha" value="{{ dia.isoformat() }}"><input type="hidden" name="medico" value="{{ medico }}">
+<select name="hora" aria-label="Hora">{% for h in libres %}<option>{{ h.strftime('%H:%M') }}</option>{% endfor %}</select>
+<input name="paciente" placeholder="Nombre del paciente" required maxlength="120">
+<input name="telefono" type="tel" placeholder="Teléfono con prefijo, ej. 34600111222" required>
+<button>Guardar</button></form>{% else %}<p>No hay cupos ese día.</p>{% endif %}{% endif %}</div>
+
+<div class="caja tabla" id="pacientes"><h2>Pacientes del {{ DIAS[dia.isoweekday()]|lower }} {{ dia.strftime('%d/%m/%Y') }}, en orden</h2>
+<table><tr><th>#</th><th>Hora</th><th>Paciente</th><th>Médico</th><th>Estado</th><th>Acciones</th></tr>
+{% for c in citas %}<tr><td>{{ loop.index }}</td><td>{{ c.h.strftime('%H:%M') }}</td><td>{{ c.paciente }}<br><small>{{ c.telefono }} · código {{ c.codigo }}</small></td><td>{{ c.medico }}</td>
+<td>{% if c.vencida %}<strong style="color:#a12d2d">Sin confirmar, llamar</strong>{% else %}{{ c.estado }}{% endif %}{% if c.reprogramada %}<br><small>reprogramada</small>{% endif %}</td>
+<td>{% if c.estado != 'Cancelada' %}<a class="boton verde" href="{{ c.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a> <a href="{{ c.enlace }}">enlace</a>
+<form class="linea" method="post" action="{{ url_for('cambiar_estado', cita_id=c.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<select name="estado" aria-label="Estado" onchange="this.form.submit()"><option value="" disabled selected>Marcar…</option><option>Confirmada</option><option>Atendida</option><option>No asistió</option><option>Cancelada</option></select></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">No hay citas este día.</td></tr>{% endfor %}</table></div>
+<form method="post" action="{{ url_for('salir') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="suave">Salir</button></form>
+<script>
+// Cada 5 segundos mira si algo cambió y actualiza los avisos y la lista, sin tocar el formulario
+let huella=null;
+setInterval(async()=>{try{
+  if(document.activeElement.closest('#pacientes'))return;
+  const r=await fetch("{{ url_for('huella_panel', fecha=dia.isoformat()) }}");const v=(await r.json()).v;
+  if(huella!==null&&v!==huella){
+    const d=new DOMParser().parseFromString(await (await fetch(location.href)).text(),'text/html');
+    for(const id of ['avisos','pacientes'])document.getElementById(id).replaceWith(d.getElementById(id));
+  }
+  huella=v}catch(e){}},5000);
+</script>
+
+{% endblock %}
